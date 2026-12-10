@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Forest — 2D Platformer</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <main class="game-viewport">
+        <section class="game-stage" aria-label="Area Permainan 2D Platformer">
+            <canvas id="game-canvas" width="1280" height="720">
+                Browser Anda tidak mendukung elemen HTML5 Canvas.
+            </canvas>
+
+            <!-- HUD Informasi Darah, Level, Misi, Waktu & Koin -->
+            <header class="hud-top">
+                <div class="hud-left">
+                    <span id="hud-hearts" class="hud-pill hud-hearts" aria-label="Darah Player"></span>
+                    <span id="hud-level-title" class="hud-pill hud-level">
+                        Level 1: Sunset Snowfall Forest (1/3)
+                    </span>
+                    <div class="hud-level-tabs" role="group" aria-label="Pilih Level">
+                        <button type="button" class="hud-tab is-active" data-level-index="0">
+                            1. Forest
+                        </button>
+                        <button type="button" class="hud-tab" data-level-index="1">
+                            2. Cave
+                        </button>
+                        <button type="button" class="hud-tab" data-level-index="2">
+                            3. Dungeon
+                        </button>
+                    </div>
+                </div>
+
+                <div class="hud-right">
+                    <span class="hud-pill hud-kills" aria-label="Misi Bunuh Musuh">
+                        Musuh: <strong id="hud-kill-count">0/0</strong>
+                    </span>
+                    <span class="hud-pill hud-coins" aria-label="Jumlah Koin">
+                        <span class="coin-dot" aria-hidden="true"></span>
+                        Koin: <strong id="hud-coin-count">0/0</strong>
+                    </span>
+                    <span class="hud-pill hud-timer" aria-label="Waktu Berjalan">
+                        <strong id="hud-timer">00:00</strong>
+                    </span>
+                    <button type="button" id="hud-mode-btn" class="hud-pill hud-btn mode-melee">
+                        Attack: Tanpa Senjata (Q)
+                    </button>
+                    <button type="button" id="hud-mute-btn" class="hud-pill hud-btn">
+                        Suara: ON (M)
+                    </button>
+                </div>
+            </header>
+
+            <!-- Banner Transisi / Info Misi -->
+            <div id="level-banner" class="level-banner" aria-live="polite">
+                <h2 id="level-banner-title">Level 1</h2>
+                <p id="level-banner-subtitle">Kumpulkan koin & kalahkan musuh!</p>
+            </div>
+
+            <!-- Modal Ringkasan Level Selesai / Game Over -->
+            <div id="level-summary-modal" class="summary-modal" role="dialog" aria-modal="true" aria-labelledby="summary-title">
+                <div class="summary-card">
+                    <h2 id="summary-title">Level Selesai!</h2>
+                    <p id="summary-subtitle" class="summary-subtitle">Misi terpenuhi.</p>
+
+                    <div class="summary-stats">
+                        <div class="stat-box">
+                            <span class="stat-label">Musuh Dikalahkan</span>
+                            <strong id="summary-kills" class="stat-value">0 / 0</strong>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Waktu Penyelesaian</span>
+                            <strong id="summary-time" class="stat-value">0.0 detik</strong>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Koin Didapat</span>
+                            <strong id="summary-coins" class="stat-value">0 / 0</strong>
+                        </div>
+                    </div>
+
+                    <div class="summary-actions">
+                        <button type="button" id="summary-next-btn" class="banner-btn primary">
+                            Lanjut ke Level Berikutnya (Enter)
+                        </button>
+                        <button type="button" id="summary-retry-btn" class="banner-btn secondary">
+                            Ulangi Level Ini (R)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bar Shortcut Kontrol -->
+            <footer class="hud-shortcuts" aria-label="Shortcut Kontrol">
+                <span id="sc-move-left" class="shortcut-chip">
+                    <kbd>A</kbd> / <kbd>←</kbd> Kiri
+                </span>
+                <span id="sc-move-right" class="shortcut-chip">
+                    <kbd>D</kbd> / <kbd>→</kbd> Kanan
+                </span>
+                <span id="sc-climb" class="shortcut-chip">
+                    <kbd>W</kbd>/<kbd>S</kbd> atau <kbd>↑</kbd>/<kbd>↓</kbd> Tangga
+                </span>
+                <span id="sc-jump" class="shortcut-chip">
+                    <kbd>Space</kbd> Lompat / 2x
+                </span>
+                <span id="sc-attack" class="shortcut-chip">
+                    <kbd>J</kbd> / <kbd>F</kbd> Attack
+                </span>
+                <span id="sc-switch-mode" class="shortcut-chip mode-melee">
+                    <kbd>Q</kbd> Ganti: Fisik / Api / Salju / Pedang
+                </span>
+                <span id="sc-shield" class="shortcut-chip">
+                    <kbd>K</kbd> / <kbd>Shift</kbd> Shield
+                </span>
+                <span id="sc-mute" class="shortcut-chip">
+                    <kbd>M</kbd> Suara
+                </span>
+            </footer>
+        </section>
+    </main>
+
+    <!-- Modul Konfigurasi -->
+    <script defer src="src/config/gameConfig.js"></script>
+
+    <!-- Modul Inti (Core Engine) -->
+    <script defer src="src/core/assetLoader.js"></script>
+    <script defer src="src/core/canvasManager.js"></script>
+    <script defer src="src/core/gameLoop.js"></script>
+    <script defer src="src/core/soundManager.js"></script>
+    <script defer src="src/core/inputHandler.js"></script>
+    <script defer src="src/core/spriteAnimator.js"></script>
+
+    <!-- Modul Dunia / World, Platform, Tangga & Kamera -->
+    <script defer src="src/world/camera.js"></script>
+    <script defer src="src/world/ground.js"></script>
+    <script defer src="src/world/platform.js"></script>
+    <script defer src="src/world/ladder.js"></script>
+    <script defer src="src/world/backgroundRenderer.js"></script>
+    <script defer src="src/entities/portal.js"></script>
+    <script defer src="src/entities/coin.js"></script>
+    <script defer src="src/entities/enemy.js"></script>
+    <script defer src="src/entities/projectile.js"></script>
+    <script defer src="src/world/world.js"></script>
+
+    <!-- Modul Entitas -->
+    <script defer src="src/entities/player.js"></script>
+
+    <!-- Koordinator & Entry Point -->
+    <script defer src="src/core/game.js"></script>
+    <script defer src="src/main.js"></script>
+</body>
+</html>
